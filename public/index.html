@@ -84,6 +84,7 @@ const left=c=>c.b?elig(c.seg,c.id).length:0;
 let draft=newDraft(),mob=false,sel=new Set();
 function selUi(){const n=sel.size,t=S.subs.length,a=$('selall');if(!a)return;a.checked=t>0&&n===t;a.indeterminate=n>0&&n<t;$('selc').textContent=n+' of '+t+' selected';$('dsel').disabled=!n}
 function buildHtml(d){
+  if(d.raw)return d.text;
 const L=d.btn?`display:inline-block;background:${d.link};color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:600`:`color:${d.link};text-decoration:underline`;
 const b=esc(d.text.replace(/\r/g,'')).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,`<a href="$2" style="${L}">$1</a>`);
 const ps=b.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean).map(p=>`<p style="margin:0 0 16px">${p.replace(/\n/g,'<br>')}</p>`).join('');
