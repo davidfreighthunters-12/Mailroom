@@ -125,6 +125,7 @@ return `<h1>New campaign</h1><p class="sub">Type plain text, add links with the 
 <label>Send to</label><select id="cg" ${d.cid?'disabled':''}>${segs().map(s=>`<option value="${esc(s)}" ${s===d.seg?'selected':''}>${s==='all'?'Everyone':esc(s)} (${segCount(s)})</option>`).join('')}</select>
 <label>Send to the first … subscribers (leave empty for everyone)</label><input id="cl" type="number" min="1" value="${esc(d.limit)}" placeholder="e.g. 100"><div id="bh" class="sub" style="margin:6px 0 0"></div>
 <label>Message (blank line = new paragraph)</label>
+<label style="display:flex;gap:8px;align-items:center;margin:0 0 8px"><input id="craw" type="checkbox" style="width:auto" ${d.raw?'checked':''}> My message is HTML (paste a full email)</label>
 <div class="tb"><button type="button" class="btn ghost sm" data-a="bold">Bold</button><button type="button" class="btn ghost sm" data-a="link">Link</button><button type="button" class="btn ghost sm" data-a="nm">Insert name</button></div>
 <textarea id="cb" placeholder="Hi {{name}},&#10;&#10;Write your message here.">${esc(d.text)}</textarea>
 <h2 style="margin-top:18px">Style</h2>
@@ -144,7 +145,8 @@ const el=$('pv');if(!el)return;const s=S.subs.find(x=>draft.seg==='all'||x.t===d
 el.style.maxWidth=mob?'360px':'none';el.style.margin=mob?'0 auto':'0';
 const bh=$('bh');if(bh){const l=elig(draft.seg,draft.cid),lim=parseInt(draft.limit)||0,n=lim>0?Math.min(lim,l.length):l.length;bh.textContent=(draft.cid?'Continuing this campaign. ':'')+n+' of '+l.length+' subscribers will get it now'+(l.length>n?'; '+(l.length-n)+' left for later batches.':'.')}
 const cc=$('cc');if(cc)cc.textContent=draft.subject.length+' characters';
-el.innerHTML=`<div class="hd"><b>Subject:</b> ${esc(merge(draft.subject,s)||'(no subject)')}<br>To: ${s?esc(s.e):'preview@example.com'}</div>${merge(buildHtml(draft),s&&{n:esc(s.n)})}`}
+const body=merge(buildHtml(draft),s&&{n:esc(s.n)});
+el.innerHTML=`<div class="hd"><b>Subject:</b> ${esc(merge(draft.subject,s)||'(no subject)')}<br>To: ${s?esc(s.e):'preview@example.com'}</div>`+(draft.raw?`<iframe sandbox style="width:100%;height:720px;border:0;display:block" srcdoc="${esc(body)}"></iframe>`:body)}
 function render(){
 if(view!=='aud')sel.clear();
 [...$('nav').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.k===view));
@@ -187,7 +189,7 @@ let tg=ti>-1?r[ti]:(start===0?r[e+2]:'');
 if(re.test(nm||''))nm='';if(re.test(tg||''))tg='';
 S.subs.push({e:em,n:tcase(nm)||'there',t:tg||'general'});n++});
 save();render();toast(n+' imported'+(skip?', '+skip+' skipped (no valid email, already added or unsubscribed)':''))}
-function readDraft(){if(view!=='comp')return;const g=i=>$(i).value;draft.name=g('cn');draft.subject=g('cs');draft.seg=g('cg');draft.text=g('cb');draft.limit=g('cl');draft.font=g('cf');draft.size=g('cz');draft.color=g('k-color');draft.link=g('k-link');draft.bg=g('k-bg');draft.btn=$('cbtn').checked}
+function readDraft(){if(view!=='comp')return;const g=i=>$(i).value;draft.name=g('cn');draft.subject=g('cs');draft.seg=g('cg');draft.text=g('cb');draft.limit=g('cl');draft.font=g('cf');draft.size=g('cz');draft.color=g('k-color');draft.link=g('k-link');draft.bg=g('k-bg');draft.btn=$('cbtn').checked;draft.raw=$('craw').checked}
 $('main').addEventListener('input',e=>{if(view==='comp'&&e.target.id!=='tpl'){readDraft();pv()}});
 $('main').addEventListener('change',async e=>{
 if(e.target.id==='afile'){const f=e.target.files[0];if(!f)return;
@@ -235,7 +237,7 @@ if(!batch.length)return toast(draft.cid?'Everyone in this group already received
 if(!confirm('Send to '+batch.length+' subscriber'+(batch.length>1?'s':'')+' now?'+(list.length>batch.length?'\n'+(list.length-batch.length)+' will wait for the next batch.':'')))return;
 if(!await api(batch.map(s=>({email:s.e,name:s.n})),'mr-'+cid))return;
 batch.forEach(s=>{(s.sent=s.sent||[]).push(cid)})}
-const msg={text:draft.text,font:draft.font,size:draft.size,color:draft.color,link:draft.link,bg:draft.bg,btn:draft.btn};
+const msg={raw:draft.raw,text:draft.text,font:draft.font,size:draft.size,color:draft.color,link:draft.link,bg:draft.bg,btn:draft.btn};
 const old=S.camps.find(x=>x.id===cid);
 if(old){old.sent+=batch.length;old.subject=draft.subject;old.msg=msg;old.lim=lim}
 else S.camps.push({id:cid,b:1,lim,name:draft.name,subject:draft.subject,seg:draft.seg,status:a==='send'?'sent':'draft',sent:a==='send'?batch.length:0,opens:0,clicks:0,date:new Date().toISOString().slice(0,10),msg});
