@@ -53,6 +53,8 @@ export default async function handler(req, res) {
   Don't want these emails? <a href="${link}">Unsubscribe</a></p>`;
   };
   const fill = (t, r) => t.replace(/{{\s*name\s*}}/g, r.name || 'there');
+  const withFooter = (body, footer) =>
+  /<\/body>/i.test(body) ? body.replace(/<\/body>/i, footer + '</body>') : body + footer;
 
   // the tag (like "mr-5") lets Brevo tell us which campaign an open or click belongs to
   const tags = typeof tag === 'string' && /^mr-\d+$/.test(tag) ? { tags: [tag] } : {};
@@ -67,12 +69,12 @@ export default async function handler(req, res) {
         sender: { name: SENDER_NAME || 'Mailroom', email: SENDER_EMAIL },
         replyTo: { name: SENDER_NAME || 'Mailroom', email: SENDER_EMAIL },
         subject: fill(subject, {}),
-        htmlContent: html + footerFor({}),
+        htmlContent: withFooter(html, footerFor({})),
         ...tags,
         messageVersions: chunk.map(x => ({
           to: [{ email: x.email, name: x.name }],
           subject: fill(subject, x),
-          htmlContent: fill(html, x) + footerFor(x),
+          htmlContent: withFooter(fill(html, x), footerFor(x)),
         })),
       }),
     });
