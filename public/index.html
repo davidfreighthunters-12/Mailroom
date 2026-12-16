@@ -78,7 +78,7 @@ promo:{subject:'{{name}}, 20% off until Friday',text:'A little thank-you, {{name
 welcome:{subject:'Welcome aboard, {{name}}',text:'Welcome, {{name}}!\n\nThanks for signing up. Here is how to get started in three minutes.\n\n[Start here](https://example.com)'}};
 const FONTS={Arial:'Arial,Helvetica,sans-serif',Georgia:'Georgia,serif',Verdana:'Verdana,Geneva,sans-serif',Tahoma:'Tahoma,Geneva,sans-serif','Trebuchet MS':'Trebuchet MS,Helvetica,sans-serif','Times New Roman':'Times New Roman,Times,serif','Courier New':'Courier New,monospace'};
 const PAL=['#17212b','#111111','#ffffff','#f2f5f7','#fdf6e3','#1c6e8c','#2f8f5b','#c0392b','#8e44ad','#e3a72f','#e67e22','#2c3e50'];
-const newDraft=()=>({name:'',subject:'',seg:'all',text:'',font:'Arial',size:'16',color:'#17212b',link:'#1c6e8c',bg:'#ffffff',btn:false,limit:'',cid:null});
+const newDraft=()=>({name:'',subject:'',seg:'all',text:'',font:'Arial',size:'16',color:'#17212b',link:'#1c6e8c',bg:'#ffffff',btn:false,raw:false,limit:'',cid:null});
 const elig=(seg,cid)=>S.subs.filter(s=>(seg==='all'||s.t===seg)&&!isUn(s.e)&&!(cid&&(s.sent||[]).includes(cid)));
 const left=c=>c.b?elig(c.seg,c.id).length:0;
 let draft=newDraft(),mob=false,sel=new Set();
